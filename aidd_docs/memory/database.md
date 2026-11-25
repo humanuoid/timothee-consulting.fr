@@ -31,5 +31,5 @@ flowchart LR
 ## Conventions
 
 - Migrations Doctrine ordonnées par année et mois : `organize_migrations: BY_YEAR_AND_MONTH`, dans `src/Infrastructure/Doctrine/Migrations/` (namespace `DoctrineMigrations` conservé : les FQCN sont enregistrés en BDD ; le répertoire est exclu de la classmap Composer via `exclude-from-classmap`, Doctrine les charge par son propre `require_once`) — première : `src/Infrastructure/Doctrine/Migrations/2026/11/`
-- Fixtures `src/DataFixtures/AppFixtures` : purge par défaut au rechargement, **jamais `--append`** ; mots de passe hashés via l'adaptateur local `PlainPasswordUser` (le User Domain n'implémente aucune interface Symfony)
+- Fixtures `src/Infrastructure/DataFixtures/AppFixtures` (couche Infrastructure : elles parlent à la BDD via `ObjectManager`, donc hors Domain/Application) : purge par défaut au rechargement, **jamais `--append`** ; mots de passe hashés via l'adaptateur local `PlainPasswordUser` (le User Domain n'implémente aucune interface Symfony)
 - Pas d'import depuis l'ancien WordPress : le contenu est saisi à la main dans le backoffice

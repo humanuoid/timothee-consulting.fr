@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\DataFixtures;
+namespace App\Infrastructure\DataFixtures;
 
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 

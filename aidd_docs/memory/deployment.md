@@ -1,26 +1,28 @@
 # Deployment
 
-## Pipeline
+## Environnements
 
-- GitHub Actions sur chaque push : lint + tests + `composer audit`. Hebdomadaire : `symfony check:security`. Quotidien à 3h00 : health check de la prod.
-- Déploiement prod manuel, **uniquement depuis la machine du propriétaire** (clés SSH), via le CLI Go `tools/deploy` :
-  1. pré-checks locaux (tests)
-  2. `git push` en SSH vers le repo bare sur o2switch (`~/git/timothee-consulting.fr.git`)
-  3. hook `post-receive` sur o2switch : checkout dans le docroot, `composer install --no-dev`, migrations, `cache:clear`, warmup du cache Redis
-  4. health check post-déploiement depuis le CLI Go
-- Interdit : rsync local → serveur ; clone GitHub depuis o2switch (DNS GitHub non autorisés par l'hébergeur) ; cron o2switch
+- local : Node 22 (`npm ci && npm run dev`) → http://localhost:4321
+- prod public : `https://timothee-consulting.fr` — docroot Apache o2switch → `~/app/dist/` (statique)
+- prod admin : `https://admin.timothee-consulting.fr` — app Node Passenger (cPanel « Setup Node.js App », Node 22, startup `dist/server/entry.mjs`, restart auto)
 
-## Environments
+## Deux flux de déploiement
 
-- local : `docker compose up -d` (app FrankenPHP, MariaDB, Redis, DevMailer, watch TS) → https://localhost
-- prod public : `https://timothee-consulting.fr` (site servi par Symfony)
-- prod admin : `https://admin.timothee-consulting.fr` (dashboard)
+| Flux | Déclencheur | Pipeline |
+| ---- | ----------- | -------- |
+| **code** | push SSH depuis la machine du propriétaire | repo bare o2switch → post-receive → `npm ci && npm run build && npm run build:admin` → `touch tmp/restart.txt` (Passenger) |
+| **contenu** | sauvegarde dans le dashboard | validation Zod → fichier dans `~/content` → `git commit` (auteur = login GitHub) → `git push` → rebuild → swap atomique `dist.new` → `dist` (~30 s) |
 
-## Release
+- **Interdit** : webhook/déploiement GitHub → o2switch (GitHub ne peut pas se connecter à o2switch). o2switch joint GitHub sans problème (vérifié : `curl -sI https://api.github.com` → 200 le 2026-11-28).
+- Cron cPanel toutes les 5 min : rattrapage des push contenu échoués + health.
+- SSH : IP de la machine du propriétaire en liste blanche (outil pare-feu o2switch).
 
-- Rollback code : le CLI Go re-push le commit précédent. Rollback contenu : restore d'une version + invalidation du tag Redis.
+## Rollback
+
+- Code : re-push du commit précédent (post-receive rebuild).
+- Contenu : `git revert <commit>` dans `~/content` + push + rebuild.
 
 ## Monitoring
 
-- `GET /health` sur admin.… (bdd, redis, version PHP) ; ping quotidien 3h00 par GitHub Actions
-- Redis géré par o2switch : s'il tombe, le site continue sans cache (fallback BDD, voir `architecture.md`)
+- `GET /health` sur `admin.` : JSON { node, contentHEAD, lastBuild, lastPushOK } ; ping quotidien GitHub Actions (repo `code`) + 200 sur la page d'accueil publique.
+- Logs : `~/logs/deploy.log`, `~/logs/content.log`.

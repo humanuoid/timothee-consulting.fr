@@ -1,9 +1,0 @@
-doctrine_migrations:
-    migrations_paths:
-        # migrations live in the Infrastructure layer, loaded by Doctrine's own
-        # require_once (Finder.php), never by the Composer autoloader:
-        # keep the DoctrineMigrations namespace (FQCNs are recorded in
-        # doctrine_migration_versions) and exclude the dir from the classmap
-        'DoctrineMigrations': '%kernel.project_dir%/src/Infrastructure/Doctrine/Migrations'
-    organize_migrations: BY_YEAR_AND_MONTH
-    enable_profiler: false

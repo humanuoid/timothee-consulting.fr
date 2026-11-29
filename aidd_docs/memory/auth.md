@@ -1,18 +1,18 @@
 # Auth
 
-## Authentication
+## Provider users : OAuth GitHub (custom, pas de CMS)
 
-- Login par formulaire + session cookie (Symfony Security), mot de passe hashé
-- **2FA TOTP obligatoire** sur le dashboard (app authenticator), secret par utilisateur
-- Reset password par email (bundle reset-password), lien signé à usage unique
-- Rate limiter sur `/login` (5 essais / 5 min par IP + username), honeypot, CSRF sur tous les formulaires
-- Changement de mot de passe obligatoire à la première connexion
+- GitHub OAuth App dédiée, callback `https://admin.timothee-consulting.fr/api/auth/callback`.
+- Au callback : échange du code → token → vérification via l'API GitHub que le user est **collaborateur du repo privé `contenu`** (`GET /repos/{owner}/contenu/collaborators/{username}`). Non-collaborateur = refusé (403).
+- Aucun mot de passe stocké nulle part. **2FA GitHub obligatoire** sur les comptes (Emmanuel admin, Timothée éditeur) — imposée côté GitHub.
 
-## Authorization
+## Session
 
-- Rôles : `ROLE_ADMIN` (tout, dont gestion des users), `ROLE_EDITOR` (éditer et publier le contenu)
-- Enforcement : `#[IsGranted]` sur les contrôleurs admin, firewall dédié au préfixe `/admin`
+- Session cookie **HttpOnly, Secure, SameSite=Lax**, signée côté serveur (secret en env sur o2switch). Stockage session en mémoire du process (2 users, suffisant).
+- Middleware : toutes les routes de `admin.` exigent la session, sauf `/login` et `/api/auth/*`.
+- Rate limit sur `/login`, `/api/auth/*` et toutes les API (`/api/save`, `/api/publish`, `/api/upload`, `/api/contact`…). CSRF token sur chaque POST.
 
-## Sessions
+## Sécurité périmétrique
 
-- Session cookie PHP, invalidation au logout, durée standard
+- `admin.` non indexé (robots.txt `Disallow`), WAF o2switch (Tiger Protect : `.git` en 403, règles par défaut), HTTPS Let's Encrypt, headers (CSP, HSTS, X-Content-Type-Options).
+- Le site public (statique) est isolé de l'admin : aucun process Node exposé côté public.

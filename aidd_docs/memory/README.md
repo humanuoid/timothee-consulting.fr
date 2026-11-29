@@ -20,8 +20,7 @@ Refreshed automatically by the memory hook. Do not edit by hand.
 - [architecture.md](architecture.md)
 - [auth.md](auth.md)
 - [codebase-map.md](codebase-map.md)
-- [coding-assertions.md](coding-assertions.md)
-- [database.md](database.md)
+- [content.md](content.md)
 - [deployment.md](deployment.md)
 - [design.md](design.md)
 - [ecosystem.md](ecosystem.md)
@@ -36,7 +35,7 @@ Refreshed automatically by the memory hook. Do not edit by hand.
 
 The AI writes and refreshes these files. When you edit one by hand:
 
-- One file per concern (architecture, database, vcs, ...).
+- One file per concern (architecture, content, vcs, ...).
 - Capture the macro and the non-derivable. Point to the code, never copy it.
 - Current state only, kept small. No personal notes, no future TODOs.
 
@@ -44,3 +43,7 @@ The AI writes and refreshes these files. When you edit one by hand:
 
 - `internal/`: AIDD workflow traces (the capability profile, audit notes, learn captures).
 - `external/`: external references the project pulls in (specs, design docs).
+
+## History
+
+- 2026-11-28 : reset du socle Symfony → Astro statique + dashboard custom Node ; `database.md` remplacé par `content.md` (stockage git, plus de BDD), `coding-assertions.md` supprimé (règles dans `architecture.md`).

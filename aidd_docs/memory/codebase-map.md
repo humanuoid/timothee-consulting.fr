@@ -2,28 +2,29 @@
 
 ```mermaid
 flowchart TD
-    Entry[public/index.php + bin/console] --> Src[src/]
-    Src --> Domain[Domain: agrégats Page/Bloc/Version, événements, ports]
-    Src --> App[Application: services brouillon/publication/versioning, handlers]
-    Src --> Infra[Infrastructure: Doctrine, Redis, mailer, sécurité]
-    Src --> Pres[Presentation: contrôleurs, Live Components, formulaires]
-    Tpl[templates/] --> Site[site: public multi-pages] & Admin[admin: dashboard]
-    Docs[aidd_docs/] --> Memory[memory: banque projet] & Tasks[tasks: plans de phases]
-    Tools[tools/deploy] --> CLI[CLI Go de déploiement]
+    Code[repo privé "code" (ce dépôt)] --> Src[src/]
+    Src --> Content[content: symlink vers ~/content (repo privé "contenu")]
+    Src --> Pages[pages: routes publiques (statique) + /preview (SSR) + /api admin]
+    Src --> Components[components: blocs Astro (hero, parcours, ...)]
+    Src --> Schemas[schemas: Zod par type de bloc = formulaires + validation + collections]
+    Src --> Lib[lib: auth OAuth, session, opérations git, rebuild]
+    Public[public/ + dist/] --> Apache[Apache o2switch sert dist/ = site public]
+    Admin[app admin (Passenger, admin.)] --> Dashboard[éditeur split-view + /api/* + /preview]
+    Docs[aidd_docs/] --> Memory[memory/] & Tasks[tasks/]
 ```
 
 ## Areas
 
-- `src/Domain` : agrégats (`Page`, `Block`, `ContentVersion`), événements métier, interfaces de dépôts (ports)
-- `src/Application` : services applicatifs (brouillon, publication, versioning), handlers d'événements
-- `src/Infrastructure` : repositories Doctrine, cache Redis, mailer, sécurité
-- `src/Presentation` : contrôleurs public/admin, Live Components Symfony UX, formulaires, templates Twig
-- `public/` : front controller, assets compilés par l'asset mapper (TS via SWC)
-- `tools/deploy/` : CLI Go de déploiement (voir `deployment.md`)
+- `src/content/` : symlink vers la working copy du repo `contenu` (`~/content/pages` en prod)
+- `src/pages/` : pages publiques (prerender), `/preview/[...slug].astro` (SSR, `prerender = false`), routes API du dashboard (`/api/save`, `/api/publish`, `/api/upload`, `/api/contact`, `/api/auth/*`)
+- `src/components/blocks/` : un composant Astro par type de bloc
+- `src/schemas/` : schémas Zod des blocs/pages (partagés formulaires, validation, collections)
+- `src/lib/` : auth (OAuth GitHub + session), git (commit/push/revert), build (rebuild + swap)
+- `public/` : assets statiques, `uploads/` servis depuis le contenu
 - `aidd_docs/` : `memory/` (banque projet) et `tasks/` (plans)
 
 ## Entry points
 
-- Web : `public/index.php`
-- CLI : `bin/console`
-- Déploiement : `go run ./tools/deploy --env prod`
+- Front public : build statique → `dist/` servi par Apache
+- Admin : app Node standalone (`dist/server/entry.mjs`) derrière Passenger sur `admin.`
+- Dev : `npm run dev`

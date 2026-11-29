@@ -5,27 +5,23 @@ flowchart LR
     Human([Emmanuel, propriétaire])
     Editor([Timothée, éditeur])
     Agent([Agent IA OpenCode])
-    App([App Symfony])
-    Gh["GitHub public MIT · vcs.md"]
-    O2["o2switch prod: site + admin + MariaDB + Redis natifs · deployment.md"]
-    Local["Docker compose local: app FrankenPHP (https://localhost), MariaDB, Redis, DevMailer, watch TS"]
-    CI["GitHub Actions: tests/lint sur push, security hebdo, health 3h00"]
-    Cli["Symfony CLI: commandes console + LSP standalone branché à OpenCode"]
+    Code[repo GitHub privé "code": Astro + dashboard]
+    Content[repo GitHub privé "contenu": markdown + médias]
+    O2["o2switch: Apache sert dist/ (public) + Passenger app admin sur admin. + cron cPanel"]
+    CI["GitHub Actions (repo code): biome + astro check + vitest + build"]
 
-    Agent -- "git cli" --> Gh
-    Human -- "ssh, clés perso" --> O2
-    Agent -- "CLI Go tools/deploy, ssh" --> O2
-    Editor -- "web /admin" --> App
-    Human -- "web" --> App
-    App -- "sql local" --> Local
-    App -- "prod sql + cache" --> O2
-    Gh -- "push" --> CI
-    Cli -- "sert en local" --> App
+    Agent -- "git cli" --> Code
+    Human -- "push SSH (machine proprio)" --> O2
+    Editor -- "OAuth GitHub" --> Content
+    Editor -- "web /admin" --> O2
+    O2 -- "écrit ~/content, commit+push" --> Content
+    O2 -- "build dist/" --> Code
+    Code -- "push" --> CI
 ```
 
 ## Stack exacte
 
-- PHP 8.4 (Homebrew, via `.php-version`) pour CLI/tests, Symfony LTS installé via **Symfony CLI**, Symfony LSP standalone dans `~/.local/bin` branché à OpenCode
-- Serveur web local : conteneur **FrankenPHP** `app` dans docker compose (config `.docker/frankenphp/`, image épinglée `1.13.5-php8.4.27-alpine` = PHP 8.4.27, même version que `.php-version`) → https://localhost (HTTPS auto, ports 80/443)
-- MariaDB + Redis : Docker compose en local, natifs o2switch en prod
-- DevMailer présent dans `compose.yaml` (mails de dev en local)
+- Node 22 LTS + npm (`.nvmrc`, `engines`) ; Astro 7.4 (front statique + admin SSR via `@astrojs/node`)
+- o2switch mutualisé : Apache (docroot → `dist/`), Passenger (cPanel Setup Node.js App, Node 22), cron cPanel, HTTPS Let's Encrypt, WAF Tiger Protect
+- Deux dépôts GitHub privés : `code` et `contenu` ; déploiement code par push SSH depuis la machine du propriétaire (GitHub ne peut pas se connecter à o2switch ; l'inverse fonctionne, vérifié 2026-11-28)
+- Local : `npm run dev`, pas de Docker

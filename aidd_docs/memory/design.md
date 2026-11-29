@@ -1,20 +1,16 @@
 # Design
 
-## System
+## Site public
 
-- Admin : EasyAdminBundle comme socle CRUD (users, médias), pages **custom** Symfony UX pour l'éditeur de blocs et la preview live
-- Site public : **multi-pages** (pas une one-page), design inspiré de emonin.dev, responsive mobile
-- Styling : CSS propre dans `public/assets/site.css` (variables CSS pour les tokens)
+- Statique Astro, multi-pages, FR par défaut + EN en `/en/` (routing i18n natif, hreflang au build)
+- Direction B : titres de section en serif doré sur anthracite/noir (choix validé sur mockups)
+- CSS propre dans `public/assets/site.css`, variables CSS (tokens couleur/typo/espacement) en tête de fichier
+- Responsive mobile, WCAG AA (contraste, focus visible), zéro ressource externe (CSP `script-src 'self'`, fonts/images locales)
+- Blocs de page (hero, parcours, compétences, projets, contact, texte riche) : composants Astro + schémas Zod, partials cohérents
 
-## Tokens
+## Dashboard (`admin.`)
 
-- Couleurs, espacements, typographie : variables CSS en tête de `public/assets/site.css`
-
-## Components
-
-- Blocs de page réutilisables (hero, parcours, compétences, projets, contact, texte riche) : partials Twig + formulaires admin typés par type de bloc
-- Éditeur admin : liste ordonnée de blocs + formulaire du bloc sélectionné + preview iframe (même Twig que le public)
-
-## Accessibility
-
-- Contraste WCAG AA, focus visible, ARIA sur les composants interactifs du dashboard
+- Split-view façon éditeur moderne : liste ordonnée des blocs + formulaire du bloc sélectionné à gauche, **iframe de preview à droite** (`/preview/...`, rendu SSR fidèle)
+- Formulaires générés automatiquement depuis les schémas Zod (un champ Zod = un contrôle de formulaire)
+- Autosave du brouillon (debounce), bouton « Publier », historique des versions (git)
+- Interface en français, claire pour un non-dev

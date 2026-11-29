@@ -1,23 +1,15 @@
-###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
-/vendor/
-###< symfony/framework-bundle ###
-###> symfony/asset-mapper ###
-/public/assets/
-/assets/vendor/
-###< symfony/asset-mapper ###
-/.env
-/.phpunit.result.cache
-/public/uploads/
-/graphify-out/
+# Node / Astro
+node_modules/
+dist/
+dist.new/
+.astro/
 *.log
 
-###> phpunit/phpunit ###
-/phpunit.xml
-/.phpunit.cache/
-###< phpunit/phpunit ###
+# env (jamais commité)
+/.env
+/.env.local
+/.env.*.local
+
+# divers
+/graphify-out/
+/var/

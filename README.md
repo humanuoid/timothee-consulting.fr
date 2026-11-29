@@ -1,14 +1,9 @@
 # timothee-consulting.fr
 
-Site portfolio + CMS maison de Timothée Consulting.
+Site efolio de Timothée Consulting : front statique [Astro](https://astro.build) (FR/EN) servi par Apache (o2switch), dashboard d'édition 100 % custom (markdown + preview SSR) sur `admin.timothee-consulting.fr`.
 
-- **Stack** : PHP 8.4, Symfony 7.4 LTS (installé via Symfony CLI), MariaDB, Redis, Twig, Symfony UX (Turbo, Stimulus, Live Components), assets TypeScript via SWC (`sensiolabs/typescript-bundle`, asset mapper, zéro Node).
-- **Architecture** : DDD event-driven (SOLID, KISS, DRY, patterns Constant et Décorateur) — voir `aidd_docs/memory/`.
-- **Plan de développement** : `aidd_docs/tasks/`.
-- **Licence** : MIT (`LICENSE`).
+- **Code** : ce dépôt (privé). **Contenu** : dépôt privé séparé (markdown + médias), working copy sur o2switch.
+- Plan de livraison : `aidd_docs/tasks/2026_11/2026_11_28_efolio-astro/plan.md`
+- Mémoire projet : `aidd_docs/memory/`
 
-Ce dépôt est public pour la transparence, mais le projet n'accepte pas de contributions externes pour l'instant.
-
-## Setup local
-
-Voir `aidd_docs/memory/installation.md`.
+Stack : Node 22 LTS + npm, Astro 7.4, déploiement par push SSH depuis la machine du propriétaire.
